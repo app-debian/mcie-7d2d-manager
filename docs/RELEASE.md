@@ -24,6 +24,7 @@
 - Ces dossiers sont maintenant marqués « fourni avec le jeu » : ils ne peuvent plus être désactivés ni supprimés par erreur. S'ils avaient été désactivés, ils sont remis en place au démarrage du serveur.
 - L'étiquette « Consoles » est plus claire : elle parle de réglages à revoir, dit lesquels au survol, et un clic ouvre l'onglet Cross-play. Elle ne signale jamais une panne du serveur.
 - Lecture de `serverconfig.xml` : les lignes d'exemple placées en commentaire par le jeu (UserDataFolder…) ne sont plus prises pour de vrais réglages.
+- Clavier de l'ISO : l'installation donnait un clavier anglais (QWERTY) si l'on validait le choix proposé. Le français AZERTY est maintenant bien celui qui est présélectionné et installé.
 - ISO essayée avant d'être ajoutée à la Release : installation complète dans une machine virtuelle, adresse fixe, clavier, assistant, panneau, vrai serveur de jeu démarré, puis redémarrage.
 
 #### Version 2.0.1

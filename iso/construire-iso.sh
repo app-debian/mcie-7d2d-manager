@@ -101,7 +101,7 @@ if [[ -f "$ISO/boot/grub/grub.cfg" ]]; then
   sed -i -E "s/menuentry --hotkey=g 'Graphical install'/menuentry --hotkey=g 'Installer MCIE 7D2D Manager (graphique)'/;
              s/menuentry --hotkey=i 'Install'/menuentry --hotkey=i 'Installer MCIE 7D2D Manager (texte)'/" "$ISO/boot/grub/grub.cfg"
   for th in "$ISO"/boot/grub/theme/*; do
-    if [[ -f "$th" ]]; then sed -i -E 's/^title-text: .*/title-text: "MCIE 7D2D Manager - Debian 13"/' "$th"; fi
+    if [[ -f "$th" ]]; then sed -i -E 's/^title-text: .*/title-text: ""/; s/(text *= *)"[^"]*(UEFI|Debian GNU)[^"]*"/\1""/' "$th"; fi
   done
 fi
 if [[ -f "$ISO/.disk/info" ]]; then
