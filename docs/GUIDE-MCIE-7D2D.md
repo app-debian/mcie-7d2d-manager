@@ -217,6 +217,7 @@ sudo -u sdtd MCIE_7D2D_CONF=/etc/mcie-7d2d/panel.json MCIE_7D2D_DATA=/var/lib/mc
 | « Version mismatch » à la connexion | Le joueur et le serveur n'ont pas la même version. Mettez à jour le serveur ou changez de branche (onglet Lancement). |
 | Le serveur ralentit pendant la lune de sang | Réduisez `BloodMoonEnemyCount` et `MaxSpawnedZombies`, ou utilisez un processeur plus rapide. |
 | « Consoles : … à revoir » en haut du panneau | Le serveur fonctionne : cela ne concerne que les joueurs PS5 et Xbox. Cliquez sur l'étiquette pour voir la condition à corriger. En 2.0.1, « Consoles : 1 problème » s'affichait à tort : passez en 2.0.2. |
+| Le serveur s'arrête juste après le démarrage | Le tableau de bord en donne la cause. « Failed initializing cross platform user » : les services d'Epic ne répondent pas. Le serveur réessaie toutes les 30 secondes. Si cela dure, vérifiez l'heure de la machine (`timedatectl`), le DNS et le pare-feu de la box ou du routeur. |
 | Le serveur s'arrête tout seul | Il manque probablement de RAM. Vérifiez le calculateur, réduisez le monde, les joueurs ou les mods, ou ajoutez de la RAM ou du swap. |
 | La console répond « Connexion impossible » | Le serveur est arrêté ou encore en démarrage, ou `TelnetEnabled` est désactivé. |
 | Premier démarrage très long | La génération d'un monde aléatoire peut prendre 5 à 20 minutes. Suivez-la dans l'onglet Journaux. |

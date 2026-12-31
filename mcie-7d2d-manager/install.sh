@@ -234,6 +234,7 @@ cat > /etc/systemd/system/$SERVICE.service <<EOF
 Description=Serveur 7 Days to Die ($PRODUCT)
 After=network-online.target
 Wants=network-online.target
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -247,8 +248,10 @@ ExecStart=$DATA_DIR/start.sh
 # avant chaque arrêt (panneau, portail, extinction) : enregistre le monde et les personnages
 ExecStop=/usr/bin/python3 $APP_DIR/app.py --before-stop
 LimitNOFILE=100000
-Restart=on-failure
-RestartSec=20
+# Le jeu quitte sans code d'erreur quand il ne peut pas démarrer (services Epic injoignables…) :
+# « always » le relance alors tout seul. Un arrêt demandé (panneau, systemctl stop) reste un arrêt.
+Restart=always
+RestartSec=30
 KillSignal=SIGINT
 TimeoutStopSec=180
 Nice=-5

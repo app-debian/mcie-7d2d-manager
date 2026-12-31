@@ -542,6 +542,7 @@ function currentWorldKey(){const gw=lc(getP('GameWorld')||'Navezgane');if(gw==='
 function dashboardHtml(){
   return `<h1 class="t">Tableau de bord</h1><p class="sub">${online?'État du serveur et ressources de la machine.':'Mode hors ligne : importez votre serverconfig.xml, modifiez-le puis exportez-le.'}</p>
   ${online?'':`<div class="notice info">Ce panneau fonctionne ici sans serveur : <b>Importer</b> charge votre <span class="mono">serverconfig.xml</span>, <b>Exporter</b> télécharge le fichier modifié. Installé sur le serveur (ISO MCIE ou <span class="mono">install.sh</span>), il enregistre directement et pilote le serveur.</div>`}
+  <div id="dErr"></div>
   ${online?`<div class="cards">
     <div class="card"><h3>Serveur 7 Days to Die</h3><div class="big" id="dState">…</div><div class="small" id="dInst"></div>
       <div class="btns" style="margin-top:10px"><button class="primary" onclick="srv('start')">▶ Démarrer</button><button onclick="srv('restart')">↻ Redémarrer</button><button class="danger" onclick="srv('stop')">■ Arrêter</button></div></div>
@@ -589,6 +590,7 @@ async function refreshStatus(){
     $('#verInfo').textContent=`${status.product} ${status.version}`;
     if($('#dState')){
       $('#dState').textContent=l;
+      const er=status.startError;$('#dErr').innerHTML=er&&!status.updating?`<div class="notice"><b>Le serveur n'a pas pu démarrer.</b> ${esc(er.why)}<br>${esc(er.fix)}<br><span class="mono">${esc(er.detail)}</span></div>`:'';
       $('#dInst').textContent=status.installed?'7 Days to Die installé':'⚠ Jeu non installé : cliquez sur « Mettre à jour » pour le télécharger.';
       const s=status.system||{};
       if(s.ramTotal){const u=s.ramTotal-s.ramAvailable,pc=u/s.ramTotal*100;$('#dRam').textContent=`${(u/GB).toFixed(1)} / ${(s.ramTotal/GB).toFixed(1)} Go`;

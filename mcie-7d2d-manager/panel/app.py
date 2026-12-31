@@ -313,19 +313,43 @@ def telnet(command, timeout=6):
     return "\n".join(lines)
 
 
+# Causes connues d'un arrêt au démarrage : (texte du journal, explication, solution)
+START_ERRORS = [
+    ("Failed initializing cross platform user",
+     "Le serveur n'a pas pu se connecter aux services en ligne d'Epic (EOS), obligatoires pour ce jeu.",
+     "C'est souvent passager : le serveur réessaie tout seul. Si cela dure plus de 15 minutes, vérifiez la date et "
+     "l'heure de la machine, le DNS, et que la box ou le routeur ne bloque pas les adresses epicgames.dev."),
+    ("Address already in use", "Un port du jeu est déjà utilisé sur cette machine.",
+     "Arrêtez l'autre serveur, ou changez le port dans Réseau & admin."),
+    ("No space left on device", "Le disque est plein.", "Libérez de la place, puis redémarrez le serveur."),
+]
+
+
+def start_error():
+    """Dernière erreur qui a empêché le jeu de démarrer (vide si le serveur a démarré correctement)."""
+    cur = log_file()
+    for p in (cur, Path(str(cur) + ".1")):
+        txt = tail(p, 400_000, 4000)
+        if not txt:
+            continue
+        if "StartGame done" in txt or "GameServer.Init successful" in txt:
+            return None
+        m = re.search(r"Error starting dedicated server: *(.*)", txt)
+        for key, why, fix in START_ERRORS:
+            if key in txt:
+                line = next((ln for ln in txt.splitlines() if key in ln), key)
+                return {"why": why, "fix": fix, "detail": re.sub(r"^\S+ \S+ ", "", line)[:300]}
+        if m:
+            return {"why": "Le jeu a refusé de démarrer.", "fix": "Le détail complet est dans l'onglet Journaux.",
+                    "detail": m.group(1)[:300]}
+    return None
+
+
 def graceful_stop():
+    """Arrêt par systemd : ExecStop (--before-stop) enregistre le monde et les personnages, puis arrête le jeu.
+    Un « shutdown » envoyé directement au jeu serait pris pour un arrêt imprévu et le serveur serait relancé."""
     if not is_running():
         return "déjà arrêté"
-    try:
-        telnet("saveworld")
-        time.sleep(2)
-        telnet("shutdown")
-        for _ in range(45):
-            time.sleep(2)
-            if not is_running():
-                return "arrêté"
-    except Exception:
-        pass
     rc, out = systemctl("stop")
     if rc != 0:
         raise RuntimeError("Arrêt impossible : " + out)
@@ -561,7 +585,7 @@ class Handler(BaseHTTPRequestHandler):
                     "version": VERSION, "product": PRODUCT, "state": service_state(), "installed": exe.exists(),
                     "serverDir": str(server_dir()), "configFile": str(config_file()),
                     "userData": CONF["user_data"], "updating": UPDATE["running"], "service": CONF["service"],
-                    "system": sysinfo(), "install": install_info(), "lan": lan_info(),
+                    "startError": start_error(), "system": sysinfo(), "install": install_info(), "lan": lan_info(),
                 })
             if path == "/api/config":
                 return self._send(200, {"xml": read_text(config_file()), "path": str(config_file()),
@@ -640,6 +664,9 @@ class Handler(BaseHTTPRequestHandler):
                 cmd = str(body.get("command", "")).strip()
                 if not cmd or "\n" in cmd or "\r" in cmd:
                     raise ValueError("Commande vide ou invalide")
+                if cmd.lower() == "shutdown":
+                    with LOCK:
+                        return self._send(200, {"ok": True, "output": "Serveur " + graceful_stop()})
                 return self._send(200, {"ok": True, "output": telnet(cmd)})
             if path == "/api/mods":
                 if body.get("action") == "upload":

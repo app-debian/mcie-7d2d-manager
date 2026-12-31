@@ -1,6 +1,6 @@
 ## MCIE 7D2D Manager 2.0.2 pour Debian 13
 
-**Nouveau en 2.0.2** : l'alerte « Consoles : 1 problème » n'apparaît plus à tort. Les dossiers fournis avec le jeu ne sont plus comptés comme des mods et ne peuvent plus être retirés par erreur.
+**Nouveau en 2.0.2** : le serveur ne reste plus éteint quand les services Epic ne répondent pas au démarrage, et le panneau explique la cause. Le clavier de l'ISO est bien en AZERTY. l'alerte « Consoles : 1 problème » n'apparaît plus à tort. Les dossiers fournis avec le jeu ne sont plus comptés comme des mods et ne peuvent plus être retirés par erreur.
 
 | Fichier | Contenu |
 |---|---|
@@ -20,6 +20,8 @@
 ### Correctifs inclus (toutes versions)
 
 #### Version 2.0.2
+- **Serveur qui s'arrête tout seul au démarrage, corrigé.** Quand les services en ligne d'Epic (EOS) ne répondent pas, le jeu quitte (« Error starting dedicated server: Failed initializing cross platform user »). Il n'était jamais relancé et restait éteint sans explication. Il est maintenant relancé automatiquement toutes les 30 secondes.
+- Le tableau de bord dit pourquoi le serveur n'a pas démarré, et quoi faire.
 - « Consoles : 1 problème » corrigé : le jeu livre lui-même des dossiers dans `Mods` (0_TFP_Harmony, TFP_CommandExtensions, Xample_MarkersMod) et le panneau les comptait comme des mods ajoutés. Toute installation neuve avec le cross-play affichait donc cette alerte.
 - Ces dossiers sont maintenant marqués « fourni avec le jeu » : ils ne peuvent plus être désactivés ni supprimés par erreur. S'ils avaient été désactivés, ils sont remis en place au démarrage du serveur.
 - L'étiquette « Consoles » est plus claire : elle parle de réglages à revoir, dit lesquels au survol, et un clic ouvre l'onglet Cross-play. Elle ne signale jamais une panne du serveur.
