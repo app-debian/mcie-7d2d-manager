@@ -81,9 +81,14 @@ import json,sys; s=json.load(open(sys.argv[1])); print('panneau', s['version'], 
 Y
 if [ "$AVEC_JEU" = 1 ]; then
   dit "5. Serveur 7 Days to Die"
-  F=$((SECONDS+1500)); until vm "sudo -n true 2>/dev/null; echo '$MDP' | sudo -S -p '' grep -qE 'StartGame done|GameServer.Init successful' /home/sdtd/logs/output_log.txt" 2>/dev/null; do
-    [ "$(vm systemctl is-failed 7dtd-server || true)" != failed ] || { racine "journalctl -u 7dtd-server -n 60 --no-pager" || true; rate "le serveur de jeu s'arrête en erreur"; }
-    [ $SECONDS -lt $F ] || { racine "tail -60 /home/sdtd/logs/output_log.txt" || true; rate "le serveur de jeu n'est pas prêt au bout de 25 minutes"; }; sleep 10; done
+  journal_jeu() { echo "--- configuration"; racine "grep -vE 'Password' /home/sdtd/serverconfig.xml" | grep '<property' | sed -E 's/<!--.*//' | grep property | tr -s ' \t' ' ' || true
+    echo "--- service"; racine "journalctl -u 7dtd-server --no-pager -o cat" | tail -25 || true
+    echo "--- journal du jeu"; racine "cat /home/sdtd/logs/output_log.txt.1 /home/sdtd/logs/output_log.txt" 2>/dev/null | grep -aE '^[0-9]{4}-|Exception|rror|FAIL' | grep -avE 'Block loaded|Loading (config|XML)' | cut -c1-220 > "$R/jeu.txt" || true; head -90 "$R/jeu.txt"; echo ...; tail -90 "$R/jeu.txt"; }
+  F=$((SECONDS+1500)); until racine "grep -qE '(StartGame|GameServer.Init) (done|successful)|StartAsServer.*done|Server registered|GameServer.LogOn successful' /home/sdtd/logs/output_log.txt" 2>/dev/null; do
+    E="$(vm systemctl is-active 7dtd-server || true)"
+    case "$E" in active|activating) ;; *) journal_jeu; rate "le serveur de jeu s'est arrêté tout seul (état : $E)";; esac
+    [ $SECONDS -lt $F ] || { journal_jeu; rate "le serveur de jeu n'est pas prêt au bout de 25 minutes"; }; sleep 5; done
+  sleep 60; [ "$(vm systemctl is-active 7dtd-server || true)" = active ] || { journal_jeu; rate "le serveur de jeu s'arrête juste après avoir démarré"; }
   echo "serveur prêt : $(racine "grep -m1 -oE 'Version: .*' /home/sdtd/logs/output_log.txt" || true)"
   api http://127.0.0.1:8090/api/mods > "$R/mods.json"
   python3 - "$R/mods.json" <<'Y' || rate "un dossier livré avec le jeu est encore compté comme un mod ajouté"
