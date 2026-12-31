@@ -1,6 +1,6 @@
 <p align="center"><img src="artwork/wallpaper-1920x1080.png" alt="MCIE 7D2D Manager" width="100%"></p>
 
-# MCIE 7D2D Manager 2.0.1 pour Debian 13
+# MCIE 7D2D Manager 2.0.2 pour Debian 13
 
 Serveur dédié **7 Days to Die** pour Debian 13 « trixie » : ISO d'installation prête à l'emploi, assistant du premier démarrage et **panneau web** `http://IP:8090` en français (utilisateur `admin`).
 
@@ -12,10 +12,10 @@ Tout est dans les **[Releases](https://github.com/mcie-project/mcie-7d2d-manager
 
 | Fichier | Pour |
 |---|---|
-| `mcie-7d2d-manager-2.0.1-debian13-amd64.iso` | installer une machine neuve (clé USB : Rufus en mode DD, Ventoy ou `dd`) |
-| `mcie-7d2d-manager-2.0.1-debian13.zip` | installer sur une Debian 13 existante |
-| `mcie-7d2d-manager-2.0.1-debian13-documentation-pdf-html.zip` | le guide en HTML et PDF |
-| `mcie-7d2d-manager-iso-kit-2.0.1-debian13.zip` | construire l'ISO soi-même |
+| `mcie-7d2d-manager-2.0.2-debian13-amd64.iso` | installer une machine neuve (clé USB : Rufus en mode DD, Ventoy ou `dd`) |
+| `mcie-7d2d-manager-2.0.2-debian13.zip` | installer sur une Debian 13 existante |
+| `mcie-7d2d-manager-2.0.2-debian13-documentation-pdf-html.zip` | le guide en HTML et PDF |
+| `mcie-7d2d-manager-iso-kit-2.0.2-debian13.zip` | construire l'ISO soi-même |
 
 ## Installer
 
@@ -23,7 +23,7 @@ Tout est dans les **[Releases](https://github.com/mcie-project/mcie-7d2d-manager
 
 **Sur une Debian 13 existante :**
 ```
-unzip mcie-7d2d-manager-2.0.1-debian13.zip && cd mcie-7d2d-manager-2.0.1
+unzip mcie-7d2d-manager-2.0.2-debian13.zip && cd mcie-7d2d-manager-2.0.2
 sudo sh install.sh --with-game --players 8 --world RWG:8192 --crossplay --start
 ```
 Relancer `sudo sh install.sh` d'une nouvelle version **met à jour** l'installation (réglages, mots de passe, mondes et personnages conservés).
@@ -38,6 +38,14 @@ Relancer `sudo sh install.sh` d'une nouvelle version **met à jour** l'installat
 ## Correctifs
 
 Tous les correctifs depuis la première version (le plus récent en premier). Les anciennes versions restent téléchargeables dans les [Releases](https://github.com/mcie-project/mcie-7d2d-manager/releases) ; pour ajouter l'ISO à une ancienne version : onglet **Actions › Release › Run workflow**, version voulue (ex. `v1.0.7`).
+
+### Version 2.0.2
+
+- « Consoles : 1 problème » corrigé : le jeu livre lui-même des dossiers dans `Mods` (0_TFP_Harmony, TFP_CommandExtensions, Xample_MarkersMod) et le panneau les comptait comme des mods ajoutés. Toute installation neuve avec le cross-play affichait donc cette alerte.
+- Ces dossiers sont maintenant marqués « fourni avec le jeu » : ils ne peuvent plus être désactivés ni supprimés par erreur. S'ils avaient été désactivés, ils sont remis en place au démarrage du serveur.
+- L'étiquette « Consoles » est plus claire : elle parle de réglages à revoir, dit lesquels au survol, et un clic ouvre l'onglet Cross-play. Elle ne signale jamais une panne du serveur.
+- Lecture de `serverconfig.xml` : les lignes d'exemple placées en commentaire par le jeu (UserDataFolder…) ne sont plus prises pour de vrais réglages.
+- ISO essayée avant d'être ajoutée à la Release : installation complète dans une machine virtuelle, adresse fixe, clavier, assistant, panneau, vrai serveur de jeu démarré, puis redémarrage.
 
 ### Version 2.0.1
 - Release : elle est créée dès l'envoi de l'étiquette (texte, application, documentation, kit ISO), puis l'ISO y est ajoutée quand elle est prête (20 à 30 minutes). Avant, la Release n'apparaissait qu'à la toute fin, et pas du tout si l'ISO échouait.

@@ -32,7 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 PRODUCT = "MCIE 7D2D Manager"
 APPID = "294420"
 BASE = Path(__file__).resolve().parent
@@ -124,8 +124,18 @@ def tail(p, max_bytes=80_000, lines=300):
 PROP_RE = r'(<property\s+name="{name}"\s+value=")([^"]*)("\s*/>)'
 
 
+def _active_match(xml, name):
+    """Première <property> réellement active : le serverconfig.xml du jeu contient aussi des lignes
+    d'exemple placées en commentaire (UserDataFolder…), que le jeu ignore."""
+    comments = [m.span() for m in re.finditer(r"<!--.*?-->", xml, re.S)]
+    for m in re.finditer(PROP_RE.format(name=re.escape(name)), xml, re.I):
+        if not any(a <= m.start() < b for a, b in comments):
+            return m
+    return None
+
+
 def get_prop(xml, name):
-    m = re.search(PROP_RE.format(name=re.escape(name)), xml, re.I)
+    m = _active_match(xml, name)
     return m.group(2) if m else None
 
 
@@ -133,9 +143,9 @@ def set_props(xml, values):
     """Modifie ou ajoute des <property> sans toucher au reste du fichier (commentaires conservés)."""
     for name, value in values.items():
         v = str(value).replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
-        pat = re.compile(PROP_RE.format(name=re.escape(name)), re.I)
-        if pat.search(xml):
-            xml = pat.sub(lambda m: m.group(1) + v + m.group(3), xml, count=1)
+        m = _active_match(xml, name)
+        if m:
+            xml = xml[:m.start()] + m.group(1) + v + m.group(3) + xml[m.end():]
         else:
             line = f'\t<property name="{name}" value="{v}" />\n'
             xml = re.sub(r"</ServerSettings>", line + "</ServerSettings>", xml, count=1) if "</ServerSettings>" in xml \
@@ -323,8 +333,26 @@ def graceful_stop():
 
 
 # ---------------------------------------------------------------- mods
+def is_official(folder):
+    """Dossiers fournis avec le jeu (0_TFP_Harmony, TFP_CommandExtensions, Xample_MarkersMod…) :
+    ce ne sont pas des mods ajoutés, ils ne gênent pas le cross-play et doivent rester en place."""
+    return bool(re.match(r"(0_TFP_|TFP_)", folder, re.I)) or folder.lower() == "xample_markersmod"
+
+
+def restore_official_mods():
+    """Remet en place les dossiers du jeu désactivés par erreur (versions 2.0.1 et précédentes)."""
+    done = []
+    if mods_off_dir().is_dir():
+        for p in sorted(mods_off_dir().iterdir()):
+            if p.is_dir() and is_official(p.name) and not (mods_dir() / p.name).exists():
+                mods_dir().mkdir(exist_ok=True)
+                p.rename(mods_dir() / p.name)
+                done.append(p.name)
+    return done
+
+
 def mod_info(path):
-    info = {"folder": path.name, "name": path.name, "version": "", "author": "", "description": ""}
+    info = {"folder": path.name, "official": is_official(path.name), "name": path.name, "version": "", "author": "", "description": ""}
     mi = path / "ModInfo.xml"
     if mi.exists():
         try:
@@ -361,6 +389,8 @@ def safe_mod_name(name):
 
 def mod_action(action, folder):
     folder = safe_mod_name(folder)
+    if action in ("disable", "delete") and is_official(folder):
+        raise ValueError(f"{folder} est fourni avec le jeu : il doit rester en place")
     on, off = mods_dir() / folder, mods_off_dir() / folder
     if action == "enable":
         mods_dir().mkdir(exist_ok=True)
@@ -394,6 +424,8 @@ def install_mod_zip(data):
         prefix = "/".join(parts[:-1])
         folder = parts[-2] if len(parts) >= 2 else "mod-" + secrets.token_hex(3)
         folder = safe_mod_name(re.sub(r"[^\w .()+-]", "_", folder))
+        if is_official(folder):
+            raise ValueError(f"{folder} est déjà fourni avec le jeu : ne l'installez pas")
         dest = mods_dir() / folder
         if dest.exists():
             shutil.rmtree(dest)
@@ -803,6 +835,12 @@ def prepare_start():
             msgs.append("réglages de persistance ajoutés : " + ", ".join(vals))
     except (OSError, ValueError) as e:
         msgs.append(f"persistance : {e}")
+    try:
+        back = restore_official_mods()
+        if back:
+            msgs.append("dossiers du jeu remis en place : " + ", ".join(back))
+    except OSError as e:
+        msgs.append(f"dossiers du jeu : {e}")
     try:
         ensure_steam(251570, server_dir(), [server_dir()])
     except Exception:

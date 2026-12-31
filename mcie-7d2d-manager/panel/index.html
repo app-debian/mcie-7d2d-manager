@@ -399,8 +399,8 @@ function xpRules(){
   }
   const gw=getP('GameWorld')||'Navezgane', ws=num0('WorldGenSize',6144);
   R.push({ok:lc(gw)!=='rwg'||ws<=8192,t:`Taille du monde : ${lc(gw)==='rwg'?ws:'Navezgane (6K)'} (8192 maximum)`,fix:()=>setP('WorldGenSize',8192)});
-  const active=mods.filter(m=>m.enabled).length;
-  R.push({ok:active===0,t:online?`Aucun mod actif (${active} actif${active>1?'s':''})`:'Aucun mod sur le serveur (vérifiable une fois le panneau installé)',fix:null,manual:'Désactivez les mods dans l\'onglet Mods.'});
+  const active=mods.filter(m=>m.enabled&&!m.official).length;
+  R.push({ok:active===0,t:online?(active?`${active} mod${active>1?'s':''} ajouté${active>1?'s':''} actif${active>1?'s':''}`:'Aucun mod ajouté (les dossiers fournis avec le jeu ne comptent pas)'):'Aucun mod sur le serveur (vérifiable une fois le panneau installé)',fix:null,manual:'Désactivez les mods dans l\'onglet Mods.'});
   return R;
 }
 function updateXp(){
@@ -408,7 +408,8 @@ function updateXp(){
   const p=$('#xpPill'); if(!p) return;
   if(!on){p.textContent='Consoles : non';p.className='pill';}
   else if(bad===0){p.textContent='Consoles : compatible ✔';p.className='pill ok';}
-  else {p.textContent=`Consoles : ${bad} problème${bad>1?'s':''}`;p.className='pill bad';}
+  else {p.textContent=`Consoles : ${bad} réglage${bad>1?'s':''} à revoir`;p.className='pill warn';}
+  p.title=on&&bad?'Le serveur fonctionne. Pour les joueurs PS5 et Xbox, à revoir : '+R.filter(r=>!r.ok).map(r=>r.t).join(' ; '):'Compatibilité cross-play PS5 et Xbox. Cliquez pour voir les conditions.';p.style.cursor='pointer';p.onclick=()=>showTab('crossplay');
   if(curTab==='crossplay') renderXp();
 }
 function renderXp(){
@@ -437,9 +438,9 @@ async function loadMods(){
   if(!online) return;
   try{const j=await api('/api/mods');mods=j.mods;updateXp();
     const el=$('#modList'); if(!el) return;
-    el.innerHTML=mods.length?mods.map(m=>`<div class="row"><div><div class="lbl">${esc(m.name)} ${m.enabled?'<span class="tag" style="color:var(--ok)">actif</span>':'<span class="tag">désactivé</span>'}</div>
+    el.innerHTML=mods.length?mods.map(m=>`<div class="row"><div><div class="lbl">${esc(m.name)} ${m.official?'<span class="tag" style="color:var(--ok)">fourni avec le jeu</span>':m.enabled?'<span class="tag" style="color:var(--ok)">actif</span>':'<span class="tag">désactivé</span>'}</div>
       <div class="help">${esc([m.version&&'v'+m.version,m.author].filter(Boolean).join(' · '))}${m.description?' — '+esc(m.description):''}</div><div class="key">${esc(m.folder)}</div></div>
-      <div class="ctrl"><button onclick="modDo('${m.enabled?'disable':'enable'}','${esc(m.folder)}')">${m.enabled?'Désactiver':'Activer'}</button><button class="danger" onclick="if(confirm('Supprimer définitivement ce mod ?'))modDo('delete','${esc(m.folder)}')">✕</button></div></div>`).join('')
+      <div class="ctrl">${m.official&&m.enabled?'<span class="help">Ne pas retirer</span>':`<button onclick="modDo('${m.enabled?'disable':'enable'}','${esc(m.folder)}')">${m.enabled?'Désactiver':'Activer'}</button><button class="danger" onclick="if(confirm('Supprimer définitivement ce mod ?'))modDo('delete','${esc(m.folder)}')">✕</button>`}</div></div>`).join('')
       :'<div class="row wide"><span class="help">Aucun mod installé.</span></div>';
   }catch(e){toast(e.message,'err');}
 }
@@ -619,7 +620,7 @@ async function load(){
     try{mods=(await api('/api/mods')).mods;}catch(e){}
   }catch(e){
     online=false; $('#srvPill').textContent='Mode hors ligne'; $('#srvPill').className='pill';
-    $('#verInfo').textContent='MCIE 7D2D Manager 2.0.1 — hors ligne';
+    $('#verInfo').textContent='MCIE 7D2D Manager 2.0.2 — hors ligne';
     if(location.protocol.startsWith('http')&&!(e instanceof SyntaxError)) toast('API injoignable : '+e.message,'err');
   }
   render(); setDirty(false); refreshStatus();

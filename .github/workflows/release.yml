@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       etiquette:
-        description: "Version à (re)fabriquer, ex. v2.0.1 ou v1.0.7 (vide = la plus récente)"
+        description: "Version à (re)fabriquer, ex. v2.0.2 ou v1.0.7 (vide = la plus récente)"
         required: false
         default: ""
 permissions:
@@ -20,13 +20,13 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       GH_TOKEN: ${{ github.token }}
       NOM: "MCIE 7D2D Manager"
       APP: "mcie-7d2d-manager"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Version à fabriquer
@@ -71,6 +71,21 @@ jobs:
           echo "Impossible de télécharger la netinst Debian 13"; exit 1
       - name: Construction de l'ISO
         run: bash iso/construire-iso.sh "$ISO"
+      - name: Essai de l'ISO (installation complète et vrai serveur de jeu, dans une machine virtuelle)
+        if: hashFiles('iso/essayer-iso.sh') != ''
+        run: |
+          rm -f debian-*.iso; sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL .cache
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils ovmf sshpass socat imagemagick >/dev/null
+          df -h / | tail -1
+          sudo -E bash iso/essayer-iso.sh dist/*.iso essai
+      - name: Résultats de l'essai
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: essai-iso
+          path: essai
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Ajout de l'ISO à la Release
         run: |
           for i in 1 2 3; do gh release upload "$TAG" dist/*.iso dist/*.iso.sha256 --clobber && exit 0; sleep 20; done; exit 1

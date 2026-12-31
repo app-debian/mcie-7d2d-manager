@@ -1,14 +1,14 @@
-## MCIE 7D2D Manager 2.0.1 pour Debian 13
+## MCIE 7D2D Manager 2.0.2 pour Debian 13
 
-**Nouveau en 2.0.1** : la Release est créée tout de suite avec l'application, la documentation et le kit ISO ; l'ISO y est ajoutée dès qu'elle est prête (20 à 30 minutes). L'ISO des anciennes versions peut être fabriquée depuis l'onglet Actions › Release › Run workflow. Cette version reprend tous les correctifs précédents, listés ci-dessous. Les anciennes versions restent disponibles dans les Releases.
+**Nouveau en 2.0.2** : l'alerte « Consoles : 1 problème » n'apparaît plus à tort. Les dossiers fournis avec le jeu ne sont plus comptés comme des mods et ne peuvent plus être retirés par erreur.
 
 | Fichier | Contenu |
 |---|---|
-| 💿 `mcie-7d2d-manager-2.0.1-debian13-amd64.iso` | **ISO d'installation** : Debian 13 + la solution |
-| `mcie-7d2d-manager-2.0.1-debian13-amd64.iso.sha256` | somme de contrôle de l'ISO |
-| 📦 `mcie-7d2d-manager-2.0.1-debian13.zip` | l'application pour une Debian 13 existante |
-| 📘 `mcie-7d2d-manager-2.0.1-debian13-documentation-pdf-html.zip` | le guide en HTML et PDF |
-| 🧰 `mcie-7d2d-manager-iso-kit-2.0.1-debian13.zip` | le kit pour construire l'ISO |
+| 💿 `mcie-7d2d-manager-2.0.2-debian13-amd64.iso` | **ISO d'installation** : Debian 13 + la solution |
+| `mcie-7d2d-manager-2.0.2-debian13-amd64.iso.sha256` | somme de contrôle de l'ISO |
+| 📦 `mcie-7d2d-manager-2.0.2-debian13.zip` | l'application pour une Debian 13 existante |
+| 📘 `mcie-7d2d-manager-2.0.2-debian13-documentation-pdf-html.zip` | le guide en HTML et PDF |
+| 🧰 `mcie-7d2d-manager-iso-kit-2.0.2-debian13.zip` | le kit pour construire l'ISO |
 | `SHA256SUMS` | sommes de contrôle des zips |
 
 **Installation :** copiez l'ISO sur une clé USB (Rufus en mode DD ou `dd`), démarrez dessus et suivez les écrans. Puis le **panneau web** `http://IP:8090`.
@@ -18,6 +18,13 @@
 **Joueurs :** PC Steam ; PS5 et Xbox Series X|S en cross-play (8 joueurs maximum, sans mod).
 
 ### Correctifs inclus (toutes versions)
+
+#### Version 2.0.2
+- « Consoles : 1 problème » corrigé : le jeu livre lui-même des dossiers dans `Mods` (0_TFP_Harmony, TFP_CommandExtensions, Xample_MarkersMod) et le panneau les comptait comme des mods ajoutés. Toute installation neuve avec le cross-play affichait donc cette alerte.
+- Ces dossiers sont maintenant marqués « fourni avec le jeu » : ils ne peuvent plus être désactivés ni supprimés par erreur. S'ils avaient été désactivés, ils sont remis en place au démarrage du serveur.
+- L'étiquette « Consoles » est plus claire : elle parle de réglages à revoir, dit lesquels au survol, et un clic ouvre l'onglet Cross-play. Elle ne signale jamais une panne du serveur.
+- Lecture de `serverconfig.xml` : les lignes d'exemple placées en commentaire par le jeu (UserDataFolder…) ne sont plus prises pour de vrais réglages.
+- ISO essayée avant d'être ajoutée à la Release : installation complète dans une machine virtuelle, adresse fixe, clavier, assistant, panneau, vrai serveur de jeu démarré, puis redémarrage.
 
 #### Version 2.0.1
 - Release : elle est créée dès l'envoi de l'étiquette (texte, application, documentation, kit ISO), puis l'ISO y est ajoutée quand elle est prête (20 à 30 minutes). Avant, la Release n'apparaissait qu'à la toute fin, et pas du tout si l'ISO échouait.

@@ -82,7 +82,7 @@ Le **calculateur** du tableau de bord refait ce calcul avec votre monde, vos jou
 
 - `ServerAllowCrossplay` = true, `EACEnabled` = true, `IgnoreEOSSanctions` = false
 - **8 joueurs maximum**
-- **aucun mod**
+- **aucun mod ajouté** (les dossiers fournis avec le jeu, comme `0_TFP_Harmony`, ne comptent pas : ne les supprimez jamais)
 - monde de **8K maximum**
 - réglages dans les limites autorisées : XP 25 à 300 %, dégâts des joueurs aux blocs 25 à 300 %, dégâts des zombies aux blocs (normaux et lune de sang) 25 % minimum, durée du jour 10 minutes minimum, zombies de la lune de sang 4 à 64 par joueur, butin 200 % maximum, réapparition du butin 5 jours minimum, largages toutes les 24 heures minimum
 
@@ -92,10 +92,10 @@ Si une seule condition manque, les joueurs PC entrent quand même, mais **les co
 
 ## 4. Créer la clé USB
 
-1. Récupérez `mcie-7d2d-manager-2.0.1-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-7d2d-manager-2.0.2-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez-le sur une clé USB de 2 Go ou plus. **Le contenu de la clé sera effacé.**
    - Sous Windows : [Rufus](https://rufus.ie) (mode **DD** si demandé) ou balenaEtcher.
-   - Sous Linux : `sudo dd if=mcie-7d2d-manager-2.0.1-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-7d2d-manager-2.0.2-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 
 ## 5. Installation pas à pas
@@ -173,9 +173,9 @@ Donnez une **adresse IP fixe** au serveur (bail DHCP réservé). Si un routeur s
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `mcie-7d2d-manager-2.0.1-debian13.zip` de la Release) :
+**Sur une Debian 13 existante** (fichier `mcie-7d2d-manager-2.0.2-debian13.zip` de la Release) :
 ```bash
-unzip mcie-7d2d-manager-2.0.1-debian13.zip && cd mcie-7d2d-manager-2.0.1
+unzip mcie-7d2d-manager-2.0.2-debian13.zip && cd mcie-7d2d-manager-2.0.2
 sudo sh install.sh --with-game --players 8 --world RWG:8192 --crossplay --start
 ```
 Relancer `sudo sh install.sh` plus tard **met à jour** le panneau. La configuration, les mots de passe et les sauvegardes sont conservés.
@@ -213,9 +213,10 @@ sudo -u sdtd MCIE_7D2D_CONF=/etc/mcie-7d2d/panel.json MCIE_7D2D_DATA=/var/lib/mc
 
 | Problème | Solution |
 |---|---|
-| Les consoles ne voient pas le serveur | Onglet **Cross-play** : toutes les lignes doivent être vertes, aucun mod actif, 8 joueurs maximum. |
+| Les consoles ne voient pas le serveur | Onglet **Cross-play** : toutes les lignes doivent être vertes, aucun mod ajouté, 8 joueurs maximum. |
 | « Version mismatch » à la connexion | Le joueur et le serveur n'ont pas la même version. Mettez à jour le serveur ou changez de branche (onglet Lancement). |
 | Le serveur ralentit pendant la lune de sang | Réduisez `BloodMoonEnemyCount` et `MaxSpawnedZombies`, ou utilisez un processeur plus rapide. |
+| « Consoles : … à revoir » en haut du panneau | Le serveur fonctionne : cela ne concerne que les joueurs PS5 et Xbox. Cliquez sur l'étiquette pour voir la condition à corriger. En 2.0.1, « Consoles : 1 problème » s'affichait à tort : passez en 2.0.2. |
 | Le serveur s'arrête tout seul | Il manque probablement de RAM. Vérifiez le calculateur, réduisez le monde, les joueurs ou les mods, ou ajoutez de la RAM ou du swap. |
 | La console répond « Connexion impossible » | Le serveur est arrêté ou encore en démarrage, ou `TelnetEnabled` est désactivé. |
 | Premier démarrage très long | La génération d'un monde aléatoire peut prendre 5 à 20 minutes. Suivez-la dans l'onglet Journaux. |

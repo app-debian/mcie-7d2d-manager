@@ -1,5 +1,12 @@
 # Historique des versions
 
+## 2.0.2
+- « Consoles : 1 problème » corrigé : le jeu livre lui-même des dossiers dans `Mods` (0_TFP_Harmony, TFP_CommandExtensions, Xample_MarkersMod) et le panneau les comptait comme des mods ajoutés. Toute installation neuve avec le cross-play affichait donc cette alerte.
+- Ces dossiers sont maintenant marqués « fourni avec le jeu » : ils ne peuvent plus être désactivés ni supprimés par erreur. S'ils avaient été désactivés, ils sont remis en place au démarrage du serveur.
+- L'étiquette « Consoles » est plus claire : elle parle de réglages à revoir, dit lesquels au survol, et un clic ouvre l'onglet Cross-play. Elle ne signale jamais une panne du serveur.
+- Lecture de `serverconfig.xml` : les lignes d'exemple placées en commentaire par le jeu (UserDataFolder…) ne sont plus prises pour de vrais réglages.
+- ISO essayée avant d'être ajoutée à la Release : installation complète dans une machine virtuelle, adresse fixe, clavier, assistant, panneau, vrai serveur de jeu démarré, puis redémarrage.
+
 ## 2.0.1
 - Release : elle est créée dès l'envoi de l'étiquette (texte, application, documentation, kit ISO), puis l'ISO y est ajoutée quand elle est prête (20 à 30 minutes). Avant, la Release n'apparaissait qu'à la toute fin, et pas du tout si l'ISO échouait.
 - ISO des anciennes versions : Actions › Release › Run workflow, avec la version voulue (ex. v1.0.7), fabrique l'ISO de n'importe quelle version et l'ajoute à sa Release. Sans version indiquée : la plus récente.

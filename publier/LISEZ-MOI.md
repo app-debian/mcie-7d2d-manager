@@ -5,7 +5,7 @@ Un **seul** script pour les quatre projets. Il publie chaque zip dans **son** d�
 | Zip | Dépôt |
 |---|---|
 | `MCIE-ARK-Server-Manager-2.0.1-Debian13-depot-github-final.zip` | https://github.com/mcie-project/mcie-ark-server-manager |
-| `MCIE-7D2D-Manager-2.0.1-Debian13-depot-github-final.zip` | https://github.com/mcie-project/mcie-7d2d-manager |
+| `MCIE-7D2D-Manager-2.0.2-Debian13-depot-github-final.zip` | https://github.com/mcie-project/mcie-7d2d-manager |
 | `MCIE-GTA-RP-Manager-2.0.1-Debian13-depot-github-final.zip` | https://github.com/mcie-project/mcie-gtarp-manager |
 | `MCIE-Dedicated-Server-Vol-1-2.0.1-Debian13-depot-github-final.zip` | https://github.com/mcie-project/mcie-dedicated-server-vol-1 |
 
