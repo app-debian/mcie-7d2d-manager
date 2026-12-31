@@ -55,7 +55,10 @@ DEFAULT_CONF = {
     "service": "7dtd-server",
     "use_sudo": True,
 }
-DEFAULT_LAUNCH = {"branch": "", "extra": ""}
+DEFAULT_LAUNCH = {"branch": "", "extra": "", "epic": True}
+# Sans Epic : joueurs PC Steam seulement, sans anti-triche ni consoles. Ces options passent devant
+# serverconfig.xml sans le modifier : on revient en arrière à tout moment.
+NO_EPIC_ARGS = ["-crossplatform=None", "-serverplatforms=Steam,LAN", "-EACEnabled=false", "-ServerAllowCrossplay=false"]
 
 
 # ---------------------------------------------------------------- configuration
@@ -243,7 +246,7 @@ def write_start_script(launch=None):
             raise ValueError("Caractère interdit dans les paramètres")
     log = log_file()
     args = ["-logfile", str(log), "-quit", "-batchmode", "-nographics",
-            f"-configfile={config_file()}", "-dedicated"] + extra
+            f"-configfile={config_file()}", "-dedicated"] + ([] if launch.get("epic", True) else NO_EPIC_ARGS) + extra
     script = (
         "#!/bin/sh\n"
         "# Généré par MCIE 7D2D Manager — modifiez plutôt l'onglet « Lancement » du panneau.\n"
@@ -260,7 +263,8 @@ def write_start_script(launch=None):
 
 
 def save_launch(obj):
-    launch = {"branch": str(obj.get("branch", "")).strip(), "extra": str(obj.get("extra", "")).strip()}
+    launch = {"branch": str(obj.get("branch", "")).strip(), "extra": str(obj.get("extra", "")).strip(),
+              "epic": bool(obj.get("epic", load_launch().get("epic", True)))}
     if launch["branch"] and not re.fullmatch(r"[\w.-]{1,64}", launch["branch"]):
         raise ValueError("Nom de branche invalide")
     write_start_script(launch)
@@ -317,8 +321,9 @@ def telnet(command, timeout=6):
 START_ERRORS = [
     ("Failed initializing cross platform user",
      "Le serveur n'a pas pu se connecter aux services en ligne d'Epic (EOS), obligatoires pour ce jeu.",
-     "C'est souvent passager : le serveur réessaie tout seul. Si cela dure plus de 15 minutes, vérifiez la date et "
-     "l'heure de la machine, le DNS, et que la box ou le routeur ne bloque pas les adresses epicgames.dev."),
+     "Depuis le 21 décembre 2026, Epic refuse par moments les serveurs du monde entier : votre machine n'est sans doute "
+     "pas en cause. Le serveur réessaie tout seul, de plus en plus rarement (toutes les 10 minutes au maximum). "
+     "Pour jouer tout de suite, démarrez-le sans Epic : joueurs PC Steam seulement, sans anti-triche ni consoles."),
     ("Address already in use", "Un port du jeu est déjà utilisé sur cette machine.",
      "Arrêtez l'autre serveur, ou changez le port dans Réseau & admin."),
     ("No space left on device", "Le disque est plein.", "Libérez de la place, puis redémarrez le serveur."),
@@ -328,6 +333,7 @@ START_ERRORS = [
 def start_error():
     """Dernière erreur qui a empêché le jeu de démarrer (vide si le serveur a démarré correctement)."""
     cur = log_file()
+    no_epic = not load_launch().get("epic", True)
     for p in (cur, Path(str(cur) + ".1")):
         txt = tail(p, 400_000, 4000)
         if not txt:
@@ -336,10 +342,10 @@ def start_error():
             return None
         m = re.search(r"Error starting dedicated server: *(.*)", txt)
         for key, why, fix in START_ERRORS:
-            if key in txt:
+            if key in txt and not (no_epic and key.startswith("Failed initializing")):
                 line = next((ln for ln in txt.splitlines() if key in ln), key)
-                return {"why": why, "fix": fix, "detail": re.sub(r"^\S+ \S+ ", "", line)[:300]}
-        if m:
+                return {"why": why, "fix": fix, "epic": key.startswith("Failed initializing"), "detail": re.sub(r"^\S+ \S+ ", "", line)[:300]}
+        if m and not (no_epic and "Failed initializing" in m.group(1)):
             return {"why": "Le jeu a refusé de démarrer.", "fix": "Le détail complet est dans l'onglet Journaux.",
                     "detail": m.group(1)[:300]}
     return None
@@ -585,7 +591,7 @@ class Handler(BaseHTTPRequestHandler):
                     "version": VERSION, "product": PRODUCT, "state": service_state(), "installed": exe.exists(),
                     "serverDir": str(server_dir()), "configFile": str(config_file()),
                     "userData": CONF["user_data"], "updating": UPDATE["running"], "service": CONF["service"],
-                    "startError": start_error(), "system": sysinfo(), "install": install_info(), "lan": lan_info(),
+                    "startError": start_error(), "epic": load_launch().get("epic", True), "system": sysinfo(), "install": install_info(), "lan": lan_info(),
                 })
             if path == "/api/config":
                 return self._send(200, {"xml": read_text(config_file()), "path": str(config_file()),
@@ -635,6 +641,18 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/launch":
                 save_launch(body)
                 return self._send(200, {"ok": True, "message": "Paramètres de lancement enregistrés"})
+            if path == "/api/epic":
+                on = body.get("enabled") is True
+                with LOCK:
+                    if UPDATE["running"]:
+                        raise RuntimeError("Mise à jour en cours")
+                    save_launch({**load_launch(), "epic": on})
+                    graceful_stop()
+                    rc, out = systemctl("start")
+                    if rc != 0:
+                        raise RuntimeError(out or "Démarrage impossible")
+                return self._send(200, {"ok": True, "message": "Serveur démarré " + (
+                    "avec Epic" if on else "sans Epic : joueurs PC Steam seulement")})
             if path == "/api/server":
                 action = body.get("action")
                 with LOCK:

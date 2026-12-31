@@ -406,6 +406,7 @@ function xpRules(){
 function updateXp(){
   const R=xpRules(), bad=R.filter(r=>!r.ok).length, on=lc(getP('ServerAllowCrossplay')||'false')==='true';
   const p=$('#xpPill'); if(!p) return;
+  if(status&&status.epic===false){p.textContent='Consoles : non (sans Epic)';p.className='pill';p.title='Le serveur tourne sans les services Epic : joueurs PC Steam seulement.';return;}
   if(!on){p.textContent='Consoles : non';p.className='pill';}
   else if(bad===0){p.textContent='Consoles : compatible ✔';p.className='pill ok';}
   else {p.textContent=`Consoles : ${bad} réglage${bad>1?'s':''} à revoir`;p.className='pill warn';}
@@ -590,7 +591,7 @@ async function refreshStatus(){
     $('#verInfo').textContent=`${status.product} ${status.version}`;
     if($('#dState')){
       $('#dState').textContent=l;
-      const er=status.startError;$('#dErr').innerHTML=er&&!status.updating?`<div class="notice"><b>Le serveur n'a pas pu démarrer.</b> ${esc(er.why)}<br>${esc(er.fix)}<br><span class="mono">${esc(er.detail)}</span></div>`:'';
+      const er=status.startError;$('#dErr').innerHTML=er&&!status.updating?`<div class="notice"><b>Le serveur n'a pas pu démarrer.</b> ${esc(er.why)}<br>${esc(er.fix)}<br><span class="mono">${esc(er.detail)}</span>${er.epic?'<div class="btns" style="margin-top:10px"><button class="primary" onclick="epic(false)">▶ Démarrer sans Epic</button></div>':''}</div>`:status.epic===false?`<div class="notice info"><b>Serveur sans Epic</b> : joueurs PC Steam seulement, sans anti-triche ni consoles. Un mot de passe de serveur est conseillé (onglet Général).<div class="btns" style="margin-top:10px"><button onclick="epic(true)">↻ Réessayer avec Epic</button></div></div>`:'';updateXp();
       $('#dInst').textContent=status.installed?'7 Days to Die installé':'⚠ Jeu non installé : cliquez sur « Mettre à jour » pour le télécharger.';
       const s=status.system||{};
       if(s.ramTotal){const u=s.ramTotal-s.ramAvailable,pc=u/s.ramTotal*100;$('#dRam').textContent=`${(u/GB).toFixed(1)} / ${(s.ramTotal/GB).toFixed(1)} Go`;
@@ -604,6 +605,11 @@ async function refreshStatus(){
     }
     if($('#portsHelp')) $('#portsHelp').innerHTML=portsText();
   }catch(e){$('#srvPill').textContent='Panneau injoignable';$('#srvPill').className='pill bad';}
+}
+async function epic(on){
+  if(!confirm(on?'Redémarrer le serveur avec Epic ? Si Epic refuse encore, il ne démarrera pas et vous pourrez revenir sans Epic.':'Démarrer sans Epic ?\n\nLes joueurs PC (Steam) pourront entrer. Les consoles ne verront pas le serveur et l\'anti-triche sera désactivé. Vous pourrez revenir en arrière à tout moment.')) return;
+  try{toast('Redémarrage du serveur…');const r=await api('/api/epic',{enabled:on});launch.epic=on;toast(r.message,'ok');}catch(e){toast(e.message,'err');}
+  setTimeout(refreshStatus,1500);
 }
 async function srv(action){
   if(action==='stop'&&!confirm('Arrêter le serveur ? Le monde sera sauvegardé avant l\'arrêt.')) return;

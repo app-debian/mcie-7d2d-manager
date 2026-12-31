@@ -86,7 +86,12 @@ if [ "$AVEC_JEU" = 1 ]; then
     echo "--- journal du jeu"; racine "cat /home/sdtd/logs/output_log.txt.1 /home/sdtd/logs/output_log.txt" 2>/dev/null | grep -aE '^[0-9]{4}-|Exception|rror|FAIL' | grep -avE 'Block loaded|Loading (config|XML)' | cut -c1-220 > "$R/jeu.txt" || true; head -90 "$R/jeu.txt"; echo ...; tail -90 "$R/jeu.txt"; }
   F=$((SECONDS+1500)); until racine "grep -qE 'StartGame done|GameServer.Init successful' /home/sdtd/logs/output_log.txt" 2>/dev/null; do
     E="$(vm systemctl is-active 7dtd-server || true)"
-    M="$(racine "cat /home/sdtd/logs/output_log.txt" 2>/dev/null | grep -aom1 'Failed initializing cross platform user' || true)"; [ -z "$M" ] || [ "${DEJA:-}" = 1 ] || { DEJA=1; echo "Epic ne répond pas : le serveur doit se relancer seul ; panneau :"; api http://127.0.0.1:8090/api/status | python3 -c "import json,sys; e=json.load(sys.stdin)['startError']; print('  ', e); sys.exit(not e)"; }
+    if [ -z "${SANS_EPIC:-}" ] && racine "grep -qa 'Failed initializing cross platform user' /home/sdtd/logs/output_log.txt" 2>/dev/null; then
+      SANS_EPIC=1; echo "Epic refuse ce serveur ; ce que dit le panneau :"
+      api http://127.0.0.1:8090/api/status | python3 -c "import json,sys; e=json.load(sys.stdin)['startError']; print('  ', e['why']); sys.exit(not e['epic'])" || rate "le panneau n'explique pas le refus d'Epic"
+      sleep 40; [ "$(vm "systemctl show -p NRestarts --value 7dtd-server")" -ge 1 ] || rate "le serveur ne se relance pas tout seul"; echo "relance automatique : oui"
+      echo "bouton Démarrer sans Epic :"; api -H 'Content-Type: application/json' --max-time 240 -d '{"enabled":false}' http://127.0.0.1:8090/api/epic; echo; sleep 5; continue
+    fi
     case "$E" in active|activating|deactivating) ;; *) journal_jeu; rate "le serveur de jeu s'est arrêté tout seul (état : $E)";; esac
     [ $SECONDS -lt $F ] || { journal_jeu; rate "le serveur de jeu n'est pas prêt au bout de 25 minutes"; }; sleep 5; done
   sleep 60; [ "$(vm systemctl is-active 7dtd-server || true)" = active ] || { journal_jeu; rate "le serveur de jeu s'arrête juste après avoir démarré"; }

@@ -20,8 +20,8 @@
 ### Correctifs inclus (toutes versions)
 
 #### Version 2.0.2
-- **Serveur qui s'arrête tout seul au démarrage, corrigé.** Quand les services en ligne d'Epic (EOS) ne répondent pas, le jeu quitte (« Error starting dedicated server: Failed initializing cross platform user »). Il n'était jamais relancé et restait éteint sans explication. Il est maintenant relancé automatiquement toutes les 30 secondes.
-- Le tableau de bord dit pourquoi le serveur n'a pas démarré, et quoi faire.
+- **Serveur qui s'arrête tout seul au démarrage, corrigé.** Quand les services en ligne d'Epic (EOS) ne répondent pas, le jeu quitte (« Error starting dedicated server: Failed initializing cross platform user »). Il n'était jamais relancé et restait éteint sans explication. Il est maintenant relancé automatiquement, après 30 secondes puis de plus en plus rarement (10 minutes au maximum). Depuis le 21 décembre 2026, Epic refuse par moments les serveurs neufs du monde entier.
+- Le tableau de bord dit pourquoi le serveur n'a pas démarré. Un bouton **Démarrer sans Epic** permet de jouer tout de suite : joueurs PC Steam seulement, sans anti-triche ni consoles. **Réessayer avec Epic** revient en arrière.
 - « Consoles : 1 problème » corrigé : le jeu livre lui-même des dossiers dans `Mods` (0_TFP_Harmony, TFP_CommandExtensions, Xample_MarkersMod) et le panneau les comptait comme des mods ajoutés. Toute installation neuve avec le cross-play affichait donc cette alerte.
 - Ces dossiers sont maintenant marqués « fourni avec le jeu » : ils ne peuvent plus être désactivés ni supprimés par erreur. S'ils avaient été désactivés, ils sont remis en place au démarrage du serveur.
 - L'étiquette « Consoles » est plus claire : elle parle de réglages à revoir, dit lesquels au survol, et un clic ouvre l'onglet Cross-play. Elle ne signale jamais une panne du serveur.

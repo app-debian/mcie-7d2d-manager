@@ -251,7 +251,10 @@ LimitNOFILE=100000
 # Le jeu quitte sans code d'erreur quand il ne peut pas démarrer (services Epic injoignables…) :
 # « always » le relance alors tout seul. Un arrêt demandé (panneau, systemctl stop) reste un arrêt.
 Restart=always
+# 30 secondes, puis de plus en plus espacé jusqu'à 10 minutes : chaque essai redemande une identité à Epic
 RestartSec=30
+RestartSteps=5
+RestartMaxDelaySec=600
 KillSignal=SIGINT
 TimeoutStopSec=180
 Nice=-5
