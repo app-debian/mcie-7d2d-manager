@@ -1,0 +1,33 @@
+# Essai de l'ISO sans rien publier : fabrication, installation complète dans une machine virtuelle, vrai serveur de jeu.
+# Lancé quand l'ISO ou l'application change sur main, ou à la main (Actions › Essai ISO › Run workflow).
+name: Essai ISO
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['iso/**', 'mcie-7d2d-manager/**', '.github/workflows/essai-iso.yml']
+permissions:
+  contents: read
+concurrency:
+  group: essai-iso
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - name: Outils
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xorriso cpio gzip curl qemu-system-x86 qemu-utils ovmf sshpass socat imagemagick >/dev/null
+          df -h / | tail -1
+      - name: Fabrication
+        run: bash iso/construire-iso.sh && rm -rf .cache
+      - name: Essai
+        run: sudo -E bash iso/essayer-iso.sh dist/*.iso essai
+      - name: Résultats
+        if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: essai-iso, path: essai, retention-days: 14, if-no-files-found: ignore }
